@@ -30,6 +30,11 @@ FROM nginxinc/nginx-unprivileged:1.30-alpine
 # Dokploy, siempre HTTPS). Un valor no válido falla al construir, no al arrancar
 ARG NGINX_ENV
 
+# La plantilla de Nginx necesita VITE_API_URL al arrancar; sin ella Nginx sale con «unknown "vite_api_url"
+# variable». Por defecto, la misma URL con la que se compiló el bundle (es pública); el entorno puede sobrescribirla
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
 # La plantilla elegida se resuelve al arrancar con VITE_API_URL del entorno (CSP: connect-src a la API). Se copian
 # las dos y se elige en un RUN para que un NGINX_ENV que falta o no es válido dé un mensaje claro. La imagen corre
 # como el usuario 101: la copia necesita root y se vuelve a 101 después

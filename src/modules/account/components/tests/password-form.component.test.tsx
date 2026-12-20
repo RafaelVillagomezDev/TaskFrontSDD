@@ -1,7 +1,8 @@
 import { jest } from '@jest/globals';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router';
 
 import { apiFail, apiOk, mockApi } from '@test-utils/mock-api';
 import { freshStore } from '@test-utils/render-app';
@@ -20,11 +21,14 @@ function renderForm() {
   store.dispatch(sessionStarted({ user: USER, csrfToken: 'sesion-1' }));
   render(
     <Provider store={store}>
-      <Harness />
+      <MemoryRouter initialEntries={['/account']}>
+        <Harness />
+      </MemoryRouter>
     </Provider>,
   );
   const section = screen.getByRole('region', { name: 'Cambiar contraseña' });
   return {
+    store,
     user: userEvent.setup(),
     section,
     current: within(section).getByLabelText('Contraseña actual'),
@@ -46,15 +50,15 @@ describe('PasswordForm', () => {
     expect(within(section).getAllByRole('button', { name: 'Mostrar contraseña' })).toHaveLength(2);
   });
 
-  it('RF-39: al cambiarla avisa y vacía los campos', async () => {
+  it('RF-20 (006): al cambiarla cierra la sesión local', async () => {
     mockApi({ 'PATCH /me/password': () => apiOk(null) });
-    const { user, section, current, next } = renderForm();
+    const { store, user, section, current, next } = renderForm();
     await user.type(current, 'correct horse battery');
     await user.type(next, 'otra frase bastante larga');
     await user.click(within(section).getByRole('button', { name: 'Cambiar contraseña' }));
-    expect(await within(section).findByRole('status')).toHaveTextContent('Contraseña cambiada.');
-    expect(current).toHaveValue('');
-    expect(next).toHaveValue('');
+    await waitFor(() => {
+      expect(store.getState().auth.status).toBe('anonymous');
+    });
   });
 
   it('RF-48: la contraseña actual incorrecta se marca en su campo', async () => {

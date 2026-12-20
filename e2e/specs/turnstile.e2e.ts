@@ -83,7 +83,7 @@ test.describe('HU-01 y HU-02: el acceso exige la comprobación de Turnstile', ()
     await register.password.fill(account.password);
     await register.submit.click();
 
-    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Ya puedes iniciar sesión.');
+    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace');
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toMatchObject({ ...account, [TOKEN_FIELD]: E2E_TURNSTILE_TOKEN });
   });

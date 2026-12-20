@@ -7,6 +7,12 @@ import { expectResponsive } from '../fixtures/responsive.fixture';
 import { BoardPage } from '../pages/board.po';
 import { LoginPage } from '../pages/login.po';
 
+// Respuesta correcta del PATCH /tasks/{id} que guarda el cambio de una tarea
+const waitForTaskPatch = (page: Page) =>
+  page.waitForResponse(
+    (res) => res.request().method() === 'PATCH' && /\/tasks\/[^/?]+$/.test(new URL(res.url()).pathname) && res.ok(),
+  );
+
 test.describe('HU-04: completar y desmarcar tareas', () => {
   test.beforeEach(async ({ page, freshAccount }) => {
     await createTasks(freshAccount, [
@@ -27,16 +33,21 @@ test.describe('HU-04: completar y desmarcar tareas', () => {
     await expect(checkbox).not.toBeChecked();
     await expectResponsive(page, testInfo, [checkbox]);
 
+    // La UI es optimista: se espera al PATCH antes de recargar, o la recarga puede llegar antes de que se guarde
+    const completed = waitForTaskPatch(page);
     await checkbox.click();
     await expect(checkbox).toBeChecked();
     await expect(today.getByRole('list', { name: 'Completadas' })).toContainText('Comprar pan');
+    await completed;
 
     // El cambio quedó guardado en la API
     await page.reload();
     await expect(today.getByRole('checkbox', { name: 'Comprar pan' })).toBeChecked();
 
+    const uncompleted = waitForTaskPatch(page);
     await today.getByRole('checkbox', { name: 'Comprar pan' }).click();
     await expect(today.getByRole('list', { name: 'Pendientes' })).toContainText('Comprar pan');
+    await uncompleted;
     await page.reload();
     await expect(today.getByRole('checkbox', { name: 'Comprar pan' })).not.toBeChecked();
   });

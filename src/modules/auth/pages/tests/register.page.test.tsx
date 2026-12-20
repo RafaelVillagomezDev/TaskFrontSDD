@@ -34,7 +34,7 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
   });
 
-  it('RF-01: crea la cuenta y lleva al inicio de sesión con el email escrito y el aviso', async () => {
+  it('RF-21 (006): crea la cuenta y lleva al inicio de sesión con el email escrito y el aviso único', async () => {
     const user = userEvent.setup();
     mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/register': () => apiOk(USER, 201) });
     const { router } = renderRegister();
@@ -44,7 +44,9 @@ describe('RegisterPage', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Cuenta creada. Ya puedes iniciar sesión.');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace',
+    );
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
   });
 

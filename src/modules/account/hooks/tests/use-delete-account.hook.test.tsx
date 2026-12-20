@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
-import { apiFail, apiOk, mockApi } from '@test-utils/mock-api';
+import { apiFail, apiLocked, apiOk, mockApi } from '@test-utils/mock-api';
 import { appWrapper, freshStore, useRouterProbe } from '@test-utils/render-app';
 import {
   FakeBroadcastChannel,
@@ -87,14 +87,15 @@ describe('useDeleteAccount', () => {
     expect(result.current.router.location.pathname).toBe('/account');
   });
 
-  it('RF-05: TOO_MANY_ATTEMPTS da el mensaje de bloqueo', async () => {
-    mockApi({ 'DELETE /me': () => apiFail(429, 'TOO_MANY_ATTEMPTS') });
+  it.each([
+    ['702', 'Demasiados intentos fallidos. Podrás volver a intentarlo en 12 minutos.'],
+    [undefined, 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo.'],
+  ])('RF-18, RF-19 (006): TOO_MANY_ATTEMPTS con Retry-After %s da el mensaje de bloqueo', async (retryAfter, message) => {
+    mockApi({ 'DELETE /me': () => apiLocked(retryAfter) });
     const { result } = setup();
     await confirmWith(result, 'correct horse battery');
     await waitFor(() => {
-      expect(result.current.deletion.formError).toBe(
-        'Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.',
-      );
+      expect(result.current.deletion.formError).toBe(message);
     });
   });
 

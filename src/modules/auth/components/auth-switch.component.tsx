@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
-
-import { Button } from '@shared/ui/button.component';
 import { Text } from '@shared/ui/text.component';
+import { TextLink } from './text-link.component';
 
 interface AuthSwitchProps {
   to: string;
@@ -24,11 +22,7 @@ function AuthSwitchRoot({ children }: Readonly<AuthSwitchRootProps>) {
 }
 
 function AuthSwitchLink({ to, children }: Readonly<AuthSwitchProps>) {
-  return (
-    <Button as={Link} to={to} variant="link" className="min-h-touch text-body-sm md:min-h-0">
-      {children}
-    </Button>
-  );
+  return <TextLink to={to}>{children}</TextLink>;
 }
 
 export const AuthSwitch = Object.assign(AuthSwitchRoot, { Link: AuthSwitchLink });

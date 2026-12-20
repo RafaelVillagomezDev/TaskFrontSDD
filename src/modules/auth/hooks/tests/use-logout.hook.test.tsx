@@ -43,6 +43,7 @@ describe('useLogout', () => {
       csrfToken: null,
       expired: false,
       signedOut: true,
+      signedOutNotice: null,
     });
     expect(store.getState().api.mutations).toEqual({});
     expect(api.requests[0]?.headers.get('X-CSRF-Token')).toBe('sesion-1');

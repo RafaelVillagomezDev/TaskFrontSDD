@@ -12,7 +12,6 @@ export class AccountPage {
   readonly currentPassword: Locator;
   readonly newPassword: Locator;
   readonly changePassword: Locator;
-  readonly passwordChanged: Locator;
   readonly deleteSection: Locator;
   readonly openDelete: Locator;
   readonly deleteDialog: Locator;
@@ -30,7 +29,6 @@ export class AccountPage {
     this.currentPassword = this.passwordSection.getByLabel('Contraseña actual');
     this.newPassword = this.passwordSection.getByLabel('Contraseña nueva');
     this.changePassword = this.passwordSection.getByRole('button', { name: /^(Cambiar contraseña|Cambiando…)$/ });
-    this.passwordChanged = this.passwordSection.getByRole('status').filter({ hasText: 'Contraseña cambiada.' });
     this.deleteSection = page.getByRole('region', { name: 'Borrar cuenta' });
     this.openDelete = this.deleteSection.getByRole('button', { name: 'Borrar mi cuenta' });
     this.deleteDialog = page.getByRole('dialog', { name: '¿Borrar tu cuenta?' });

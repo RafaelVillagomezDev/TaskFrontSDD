@@ -12,7 +12,7 @@ interface ProtectedRouteProps {
 // Ruta protegida (RF-08): pinta sus rutas hijas, redirige o muestra el cargador mientras se comprueba la sesión
 export function ProtectedRoute({ access = 'private' }: Readonly<ProtectedRouteProps>) {
   const decision = useRouteAccess(access);
-  if (decision.kind === 'redirect') return <Navigate to={decision.to} replace />;
+  if (decision.kind === 'redirect') return <Navigate to={decision.to} replace state={decision.state} />;
   if (decision.kind === 'allow') return <Outlet />;
   return (
     <div className="flex min-h-dvh items-center justify-center bg-page">

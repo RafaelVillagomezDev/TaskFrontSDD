@@ -47,6 +47,7 @@ describe('D-5: authApi.login', () => {
       csrfToken: 'sesion-1',
       expired: false,
       signedOut: false,
+      signedOutNotice: null,
     });
   });
 
@@ -135,6 +136,7 @@ describe('RF-08: authApi.me', () => {
       csrfToken: 'csrf-1',
       expired: false,
       signedOut: false,
+      signedOutNotice: null,
     });
   });
 
@@ -159,5 +161,32 @@ describe('RF-08: authApi.me', () => {
     store.dispatch(sessionStarted({ user: USER, csrfToken: 'csrf-1' }));
     await store.dispatch(authApi.endpoints.me.initiate(undefined));
     expect(store.getState().auth.status).toBe('authenticated');
+  });
+});
+
+describe('rutas de los enlaces del email (spec 006)', () => {
+  const LINK = { email: 'ana@example.com', turnstileToken: 'token-1' };
+
+  it.each([
+    ['verifyEmail', '/auth/verify-email', { token: 'abc' }],
+    ['resendVerification', '/auth/resend-verification', LINK],
+    ['forgotPassword', '/auth/forgot-password', LINK],
+    ['resetPassword', '/auth/reset-password', { token: 'abc', newPassword: 'correct horse battery' }],
+  ] as const)('RF-03, RF-08, RF-13 (006): %s pide antes GET /auth/csrf y envía el cuerpo a %s', async (name, path, body) => {
+    const api = mockApi({ 'GET /auth/csrf': csrf, [`POST ${path}`]: () => apiOk(null) });
+    const store = createAppStore();
+    const endpoint = authApi.endpoints[name] as typeof authApi.endpoints.resetPassword;
+    const result = await store.dispatch(endpoint.initiate(body as never));
+
+    expect(result.data).toBeNull();
+    expect(api.requests[1]?.headers.get('X-CSRF-Token')).toBe('previo-1');
+    expect(await api.bodyOf(`POST ${path}`)).toEqual(body);
+  });
+
+  it('RF-05 (006): INVALID_EMAIL_TOKEN llega como error', async () => {
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/verify-email': () => apiFail(400, 'INVALID_EMAIL_TOKEN') });
+    const store = createAppStore();
+    const result = await store.dispatch(authApi.endpoints.verifyEmail.initiate({ token: 'abc' }));
+    expect(toApiError(result.error).code).toBe('INVALID_EMAIL_TOKEN');
   });
 });

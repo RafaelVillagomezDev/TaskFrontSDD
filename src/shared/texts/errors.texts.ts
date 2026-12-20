@@ -12,7 +12,8 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   INVALID_CLIENT_TIME: 'La hora de tu dispositivo no es correcta. Revisa la fecha, la hora y la zona horaria.',
   INVALID_TIMEZONE: 'La zona horaria de tu dispositivo no es correcta. Revisa la fecha, la hora y la zona horaria.',
   VALIDATION_ERROR: 'Revisa los campos marcados.',
-  TOO_MANY_ATTEMPTS: 'Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.',
+  // Sin Retry-After (spec 006 RF-19); con él, tooManyAttemptsIn (RF-18)
+  TOO_MANY_ATTEMPTS: 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo.',
   INVALID_CREDENTIALS: 'El email o la contraseña no son correctos.',
   WRONG_PASSWORD: 'La contraseña no es correcta.',
   EMAIL_ALREADY_REGISTERED: 'Ya existe una cuenta con este email.',
@@ -30,9 +31,18 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   // Comprobación de Cloudflare Turnstile en el acceso (spec 005 RF-08, RF-13)
   TURNSTILE_FAILED: 'No hemos podido comprobar que eres una persona. Inténtalo de nuevo.',
   TURNSTILE_UNAVAILABLE: 'El servicio de verificación no responde. Inténtalo de nuevo en unos minutos.',
+  // Verificación del email y enlaces (spec 006 RF-05, RF-17). Las pantallas que los usan muestran además sus enlaces
+  EMAIL_NOT_VERIFIED: 'Tienes que verificar tu email antes de iniciar sesión. Revisa tu correo.',
+  INVALID_EMAIL_TOKEN: 'El enlace no es válido o ha caducado.',
   INTERNAL_ERROR: 'Algo ha fallado. Inténtalo de nuevo en unos segundos.',
   NETWORK_ERROR: 'No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.',
 };
+
+// Bloqueo con el tiempo que falta (spec 006 RF-18): «1 minuto» en singular
+export function tooManyAttemptsIn(minutes: number): string {
+  const unit = minutes === 1 ? 'minuto' : 'minutos';
+  return `Demasiados intentos fallidos. Podrás volver a intentarlo en ${String(minutes)} ${unit}.`;
+}
 
 // Bajo un campo que rechaza la API: el formulario ya valida sus reglas, así que solo se ve si la API y el
 // cliente dejan de coincidir (RF-41)

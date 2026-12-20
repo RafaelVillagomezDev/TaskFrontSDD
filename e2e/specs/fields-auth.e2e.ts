@@ -76,7 +76,7 @@ test.describe('RF-46: campos del registro', () => {
     await register.password.fill(account.password);
     await register.name.fill('n'.repeat(100));
     await register.submit.click();
-    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Ya puedes iniciar sesión.');
+    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace');
   });
 
   test('solo con teclado: rellenar, mostrar la contraseña y enviar con Enter', async ({ page, accountsToDelete }) => {
@@ -98,7 +98,7 @@ test.describe('RF-46: campos del registro', () => {
     await page.keyboard.type('Ana');
     await page.keyboard.press('Enter');
 
-    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Ya puedes iniciar sesión.');
+    await expect(new LoginPage(page).notice).toHaveText('Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace');
   });
 });
 

@@ -21,7 +21,7 @@ export const accountApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (_result, error) => (error === undefined ? ['Me'] : []),
     }),
-    // PATCH /me/password (RF-39): la API cierra las demás sesiones y mantiene esta (API-002 RF-27)
+    // PATCH /me/password: la API cierra todas las sesiones de la cuenta, también esta (API-006 RF-21; spec 006 RF-20)
     changePassword: build.mutation<null, PasswordValues>({
       queryFn: async (body, _api, _extra, baseQuery) =>
         validatedResult(await baseQuery({ url: '/me/password', method: 'PATCH', body }), z.null()),

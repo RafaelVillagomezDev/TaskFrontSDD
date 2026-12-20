@@ -13,6 +13,7 @@ import {
   selectCurrentUser,
   selectIsAuthenticated,
   selectSessionExpired,
+  selectSignedOutNotice,
   selectSignedOut,
   selectUserDisplayName,
 } from '../auth.selectors';
@@ -22,7 +23,7 @@ const ana = { id: 'u1', email: 'ana@example.com', name: 'Ana', createdAt: '2026-
 describe('slice auth', () => {
   it('empieza con la sesión sin comprobar', () => {
     const state = authReducer(undefined, { type: '@@init' });
-    expect(state).toEqual({ status: 'unknown', user: null, csrfToken: null, expired: false, signedOut: false });
+    expect(state).toEqual({ status: 'unknown', user: null, csrfToken: null, expired: false, signedOut: false, signedOutNotice: null });
   });
 
   it('sessionStarted guarda el usuario y el token CSRF solo en memoria (RNF-06)', () => {
@@ -33,6 +34,7 @@ describe('slice auth', () => {
       csrfToken: 'csrf-1',
       expired: false,
       signedOut: false,
+      signedOutNotice: null,
     });
   });
 
@@ -47,6 +49,13 @@ describe('slice auth', () => {
     expect(updated.user?.name).toBe('Ana García');
   });
 
+  it('RF-14, RF-20 (006): sessionEnded guarda el aviso con el que la ruta privada lleva a /login', () => {
+    const ended = authReducer(undefined, sessionEnded('passwordChanged'));
+    expect(ended.signedOutNotice).toBe('passwordChanged');
+    expect(selectSignedOutNotice({ auth: ended })).toBe('passwordChanged');
+    expect(selectSignedOutNotice({ auth: authReducer(undefined, sessionEnded()) })).toBeNull();
+  });
+
   it('sessionEnded deja la sesión anónima, olvida usuario y token y marca que la cerró el usuario', () => {
     const started = authReducer(undefined, sessionStarted({ user: ana, csrfToken: 'csrf-1' }));
     expect(authReducer(started, sessionEnded())).toEqual({
@@ -55,6 +64,7 @@ describe('slice auth', () => {
       csrfToken: null,
       expired: false,
       signedOut: true,
+      signedOutNotice: null,
     });
     const again = authReducer(authReducer(started, sessionEnded()), sessionStarted({ user: ana, csrfToken: 'c' }));
     expect(again.signedOut).toBe(false);
@@ -74,6 +84,7 @@ describe('slice auth', () => {
       csrfToken: null,
       expired: true,
       signedOut: false,
+      signedOutNotice: null,
     });
   });
 });

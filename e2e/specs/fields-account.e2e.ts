@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/tasks.fixture';
 import { AccountPage } from '../pages/account.po';
+import { LoginPage } from '../pages/login.po';
+
+// Tras cambiar la contraseña, el inicio de sesión con el aviso (spec 006 RF-20)
+const PASSWORD_CHANGED = 'Contraseña cambiada. Inicia sesión con la nueva.';
 
 // RF-02: un valor no válido nunca llega a la API
 function trackAccountRequests(page: Page, method: string, path: string): string[] {
@@ -92,7 +96,7 @@ test.describe('RF-46: campos de cambiar contraseña', () => {
     await account.currentPassword.fill(freshAccount.password);
     await account.newPassword.fill(newPassword);
     await account.changePassword.click();
-    await expect(account.passwordChanged).toBeVisible();
+    await expect(new LoginPage(page).notice).toHaveText(PASSWORD_CHANGED);
     // La fixture borra la cuenta con la contraseña que tenga al terminar
     freshAccount.password = newPassword;
   });
@@ -108,7 +112,7 @@ test.describe('RF-46: campos de cambiar contraseña', () => {
     await account.newPassword.focus();
     await page.keyboard.type(newPassword);
     await page.keyboard.press('Enter');
-    await expect(account.passwordChanged).toBeVisible();
+    await expect(new LoginPage(page).notice).toHaveText(PASSWORD_CHANGED);
     freshAccount.password = newPassword;
   });
 });

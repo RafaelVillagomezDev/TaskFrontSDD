@@ -14,7 +14,7 @@ import { createAppStore, type AppStore } from '@shared/store/store';
 // Store real y router en memoria para los tests de hooks y páginas
 export function appWrapper(
   store: AppStore,
-  initialEntry: string | { pathname: string; search?: string; state?: unknown },
+  initialEntry: string | { pathname: string; search?: string; hash?: string; state?: unknown },
 ) {
   return function AppWrapper({ children }: { children: ReactNode }) {
     return (

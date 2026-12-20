@@ -2,7 +2,7 @@ import { jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { attachTurnstile, installFakeTurnstile } from '@test-utils/fake-turnstile';
-import { apiFail, apiOk, mockApi } from '@test-utils/mock-api';
+import { apiFail, apiLocked, apiOk, mockApi } from '@test-utils/mock-api';
 import { appWrapper, freshStore } from '@test-utils/render-app';
 import { useLoginForm } from '../use-login-form.hook';
 
@@ -88,15 +88,50 @@ describe('useLoginForm', () => {
     expect(store.getState().auth.status).toBe('unknown');
   });
 
-  it('RF-05: cuenta bloqueada → esperar 15 minutos', async () => {
-    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiFail(429, 'TOO_MANY_ATTEMPTS') });
+  it('RF-18 (006): cuenta bloqueada con Retry-After → los minutos que faltan', async () => {
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiLocked('702') });
     const { result } = await setup();
     await submitWith(result, 'ana@example.com', 'correct horse battery');
     await waitFor(() => {
-      expect(result.current.formError).toBe(
-        'Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.',
-      );
+      expect(result.current.formError).toBe('Demasiados intentos fallidos. Podrás volver a intentarlo en 12 minutos.');
     });
+  });
+
+  it('RF-19 (006): cuenta bloqueada sin Retry-After → esperar unos minutos', async () => {
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiLocked() });
+    const { result } = await setup();
+    await submitWith(result, 'ana@example.com', 'correct horse battery');
+    await waitFor(() => {
+      expect(result.current.formError).toBe('Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo.');
+    });
+  });
+
+  it('RF-17 (006): EMAIL_NOT_VERIFIED da su mensaje y marca que la cuenta está sin verificar', async () => {
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiFail(403, 'EMAIL_NOT_VERIFIED') });
+    const { result } = await setup();
+    await submitWith(result, 'ana@example.com', 'correct horse battery');
+    await waitFor(() => {
+      expect(result.current.emailNotVerified).toBe(true);
+    });
+    expect(result.current.formError).toBe('Tienes que verificar tu email antes de iniciar sesión. Revisa tu correo.');
+  });
+
+  it('RF-17 (006): otros errores no marcan la cuenta como sin verificar', async () => {
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiFail(401, 'INVALID_CREDENTIALS') });
+    const { result } = await setup();
+    await submitWith(result, 'ana@example.com', 'mala');
+    await waitFor(() => {
+      expect(result.current.formError).toBeDefined();
+    });
+    expect(result.current.emailNotVerified).toBe(false);
+  });
+
+  it('RF-16 (006): emailState lleva el email escrito', async () => {
+    const { result } = await setup();
+    act(() => {
+      result.current.form.setValue('email', 'ana@example.com');
+    });
+    expect(result.current.emailState).toEqual({ email: 'ana@example.com' });
   });
 
   it('RF-44: sin conexión → mensaje de red', async () => {
@@ -111,7 +146,7 @@ describe('useLoginForm', () => {
   });
 
   it('RF-01: tras registrarse abre con el email escrito y el aviso de cuenta creada', async () => {
-    const { result } = await setup({ pathname: '/login', state: { registered: true, email: 'ana@example.com' } });
+    const { result } = await setup({ pathname: '/login', state: { notice: 'registered', email: 'ana@example.com' } });
     expect(result.current.form.getValues('email')).toBe('ana@example.com');
     expect(result.current.notice).toBe('registered');
   });
@@ -123,7 +158,7 @@ describe('useLoginForm', () => {
   });
 
   it('sin aviso por defecto; un estado de navegación ajeno se ignora', async () => {
-    const { result } = await setup({ pathname: '/login', state: { registered: 'sí' } });
+    const { result } = await setup({ pathname: '/login', state: { notice: 'sí' } });
     expect(result.current.notice).toBeNull();
   });
 });

@@ -5,7 +5,13 @@ import { baseApi } from '@shared/api/base.api';
 import { validatedResult, type ApiResult, type BoundBaseQuery } from '@shared/api/validated-result.util';
 import { sessionSchema, userSchema, type Session, type User } from '../schemas/user.schema';
 import { sessionCheckFailed, sessionStarted } from '../store/auth.slice';
-import type { LoginRequest, RegisterRequest } from '../types/auth-request.types';
+import type {
+  LoginRequest,
+  RegisterRequest,
+  RequestLinkRequest,
+  ResetPasswordRequest,
+  VerifyEmailRequest,
+} from '../types/auth-request.types';
 
 const csrfSchema = z.object({ csrfToken: z.string() });
 
@@ -37,6 +43,23 @@ export const authApi = baseApi.injectEndpoints({
         return result;
       },
     }),
+    // Enlaces del email (spec 006 RF-03, RF-08, RF-13): rutas públicas con el token CSRF previo a la sesión
+    verifyEmail: build.mutation<null, VerifyEmailRequest>({
+      queryFn: (body, _api, _extra, baseQuery) =>
+        withPreSessionCsrf(baseQuery, { url: '/auth/verify-email', body }, z.null()),
+    }),
+    resendVerification: build.mutation<null, RequestLinkRequest>({
+      queryFn: (body, _api, _extra, baseQuery) =>
+        withPreSessionCsrf(baseQuery, { url: '/auth/resend-verification', body }, z.null()),
+    }),
+    forgotPassword: build.mutation<null, RequestLinkRequest>({
+      queryFn: (body, _api, _extra, baseQuery) =>
+        withPreSessionCsrf(baseQuery, { url: '/auth/forgot-password', body }, z.null()),
+    }),
+    resetPassword: build.mutation<null, ResetPasswordRequest>({
+      queryFn: (body, _api, _extra, baseQuery) =>
+        withPreSessionCsrf(baseQuery, { url: '/auth/reset-password', body }, z.null()),
+    }),
     logout: build.mutation<null, undefined>({
       queryFn: async (_arg, _api, _extra, baseQuery) =>
         validatedResult(await baseQuery({ url: '/auth/logout', method: 'POST' }), z.null()),
@@ -54,4 +77,13 @@ export const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useRegisterMutation, useLoginMutation, useLogoutMutation, useMeQuery } = authApi;
+export const {
+  useRegisterMutation,
+  useLoginMutation,
+  useLogoutMutation,
+  useMeQuery,
+  useVerifyEmailMutation,
+  useResendVerificationMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+} = authApi;

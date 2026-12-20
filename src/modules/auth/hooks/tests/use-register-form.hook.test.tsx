@@ -61,7 +61,7 @@ describe('useRegisterForm', () => {
     await waitFor(() => {
       expect(result.current.router.location.pathname).toBe('/login');
     });
-    expect(result.current.router.location.state).toEqual({ registered: true, email: 'ana@example.com' });
+    expect(result.current.router.location.state).toEqual({ notice: 'registered', email: 'ana@example.com' });
     const body = await api.bodyOf('POST /auth/register');
     expect(body).toMatchObject(VALUES);
     // 005 RF-07: con el token de Turnstile

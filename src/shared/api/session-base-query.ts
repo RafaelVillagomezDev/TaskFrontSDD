@@ -51,6 +51,20 @@ function needsClientTime(path: string): boolean {
   return CLIENT_TIME_PATHS.some((base) => path === base || path.startsWith(`${base}/`) || path.startsWith(`${base}?`));
 }
 
+type RawQueryResult = Awaited<ReturnType<ReturnType<typeof fetchBaseQuery>>>;
+
+const TOO_MANY_REQUESTS = 429;
+
+// Copia Retry-After a los datos del error, porque los hooks solo reciben el error y no la respuesta (plan 006, D-2;
+// spec 006 RF-18). toApiError lo valida
+function withRetryAfter(result: RawQueryResult): RawQueryResult {
+  const retryAfter = result.meta?.response?.headers.get('Retry-After');
+  if (result.error?.status !== TOO_MANY_REQUESTS || retryAfter == null) return result;
+  const data = typeof result.error.data === 'object' && result.error.data !== null ? result.error.data : {};
+  const error = { status: TOO_MANY_REQUESTS, data: { ...data, retryAfter } };
+  return result.meta === undefined ? { error } : { error, meta: result.meta };
+}
+
 interface SessionBaseQueryOptions {
   baseUrl: string;
   fetchFn?: typeof fetch;
@@ -108,7 +122,7 @@ export function createSessionBaseQuery({
   }
 
   return async (args, api, extraOptions: object) => {
-    const result = await rawBaseQuery(args, api, extraOptions);
+    const result = withRetryAfter(await rawBaseQuery(args, api, extraOptions));
     if (result.error === undefined) return result;
 
     const { code } = toApiError(result.error);

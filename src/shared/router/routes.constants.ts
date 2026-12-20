@@ -11,6 +11,11 @@ export const ROUTES = {
   account: '/account',
   login: '/login',
   register: '/register',
+  // Enlaces del email (spec 006): verify y reset se abren con o sin sesión; forgot y resend, solo sin sesión (RF-23)
+  verifyEmail: '/verify-email',
+  resetPassword: '/reset-password',
+  forgotPassword: '/forgot-password',
+  resendVerification: '/resend-verification',
 };
 
 // Detalle de una sesión del historial (003 RF-54)

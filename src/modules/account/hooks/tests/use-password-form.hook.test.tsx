@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
-import { apiFail, apiOk, mockApi } from '@test-utils/mock-api';
-import { appWrapper, freshStore } from '@test-utils/render-app';
+import { apiFail, apiLocked, apiOk, mockApi } from '@test-utils/mock-api';
+import { appWrapper, freshStore, useRouterProbe } from '@test-utils/render-app';
 import { sessionStarted } from '@modules/auth';
 import { usePasswordForm } from '../use-password-form.hook';
 
@@ -16,7 +16,7 @@ function setup() {
   const view = renderHook(
     () => {
       const passwordForm = usePasswordForm();
-      return { passwordForm, errors: passwordForm.form.formState.errors };
+      return { passwordForm, errors: passwordForm.form.formState.errors, router: useRouterProbe() };
     },
     { wrapper: appWrapper(store, '/account') },
   );
@@ -41,22 +41,18 @@ afterEach(() => {
 });
 
 describe('usePasswordForm', () => {
-  it('RF-39: al cambiarla vacía los campos, mantiene la sesión y avisa de que las demás se han cerrado', async () => {
+  it('RF-20 (006): al cambiarla cierra la sesión local y lleva al inicio de sesión con el aviso', async () => {
     const api = mockApi({ 'PATCH /me/password': () => apiOk(null) });
     const { result, store } = setup();
     await submit(result);
     await waitFor(() => {
-      expect(result.current.passwordForm.notice).toBe(
-        'Contraseña cambiada. Has cerrado sesión en tus otros dispositivos; aquí sigues dentro.',
-      );
+      expect(result.current.router.location.pathname).toBe('/login');
     });
     expect(await api.bodyOf('PATCH /me/password')).toEqual(VALUES);
-    expect(result.current.passwordForm.form.getValues()).toEqual({ currentPassword: '', newPassword: '' });
-    expect(store.getState().auth.status).toBe('authenticated');
-    act(() => {
-      result.current.passwordForm.dismissNotice();
-    });
-    expect(result.current.passwordForm.notice).toBeUndefined();
+    expect(result.current.router.location.state).toEqual({ notice: 'passwordChanged' });
+    expect(store.getState().auth.status).toBe('anonymous');
+    // Sin POST /auth/logout: la API ya cerró la sesión (plan 006, D-4)
+    expect(api.requests.map((request) => request.method)).toEqual(['PATCH']);
   });
 
   it('RF-48: con la contraseña actual incorrecta marca ese campo y conserva lo escrito', async () => {
@@ -67,17 +63,17 @@ describe('usePasswordForm', () => {
       expect(result.current.errors.currentPassword?.message).toBe('La contraseña no es correcta.');
     });
     expect(result.current.passwordForm.form.getValues()).toEqual(VALUES);
-    expect(result.current.passwordForm.notice).toBeUndefined();
   });
 
-  it('RF-05: TOO_MANY_ATTEMPTS da el mensaje de bloqueo', async () => {
-    mockApi({ 'PATCH /me/password': () => apiFail(429, 'TOO_MANY_ATTEMPTS') });
+  it.each([
+    ['702', 'Demasiados intentos fallidos. Podrás volver a intentarlo en 12 minutos.'],
+    [undefined, 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo.'],
+  ])('RF-18, RF-19 (006): TOO_MANY_ATTEMPTS con Retry-After %s da el mensaje de bloqueo', async (retryAfter, message) => {
+    mockApi({ 'PATCH /me/password': () => apiLocked(retryAfter) });
     const { result } = setup();
     await submit(result);
     await waitFor(() => {
-      expect(result.current.passwordForm.formError).toBe(
-        'Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.',
-      );
+      expect(result.current.passwordForm.formError).toBe(message);
     });
   });
 

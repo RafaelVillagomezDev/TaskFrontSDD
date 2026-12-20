@@ -66,10 +66,70 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('El email o la contraseña no son correctos.');
   });
 
-  it('RF-01: tras registrarse, el email ya escrito y el aviso de cuenta creada', () => {
-    renderLogin({ pathname: '/login', state: { registered: true, email: 'ana@example.com' } });
+  it('RF-21 (006): tras registrarse, el email ya escrito, el aviso único y el enlace para pedir otro email', async () => {
+    const user = userEvent.setup();
+    const { router } = renderLogin({ pathname: '/login', state: { notice: 'registered', email: 'ana@example.com' } });
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
-    expect(screen.getByRole('status')).toHaveTextContent('Cuenta creada. Ya puedes iniciar sesión.');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace',
+    );
+    await user.click(screen.getByRole('link', { name: 'Pide otro enlace' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/resend-verification');
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Reenviar email de verificación' });
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
+  });
+
+  it.each([
+    ['verified', 'Email verificado. Ya puedes iniciar sesión.'],
+    ['passwordReset', 'Contraseña restablecida. Inicia sesión con la nueva.'],
+    ['passwordChanged', 'Contraseña cambiada. Inicia sesión con la nueva.'],
+  ])('RF-04, RF-14, RF-20 (006): muestra el aviso %s', (notice, text) => {
+    renderLogin({ pathname: '/login', state: { notice } });
+    expect(screen.getByRole('status')).toHaveTextContent(text);
+  });
+
+  it('RF-16 (006): «¿Olvidaste tu contraseña?» lleva a /forgot-password con el email escrito', async () => {
+    const user = userEvent.setup();
+    const { router } = renderLogin();
+    await user.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await user.click(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/forgot-password');
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Recuperar contraseña' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
+  });
+
+  it('RF-17 (006): EMAIL_NOT_VERIFIED muestra el error con el enlace para pedir otro email', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiFail(403, 'EMAIL_NOT_VERIFIED') });
+    const { router } = renderLogin();
+    await user.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Contraseña'), 'correct horse battery');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Tienes que verificar tu email antes de iniciar sesión. Revisa tu correo.',
+    );
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('correct horse battery');
+    await user.click(screen.getByRole('link', { name: 'Pedir otro enlace' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/resend-verification');
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Reenviar email de verificación' });
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
+  });
+
+  it('RF-17 (006): otros errores no muestran el enlace para pedir otro email', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /auth/csrf': csrf, 'POST /auth/login': () => apiFail(401, 'INVALID_CREDENTIALS') });
+    renderLogin();
+    await user.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Contraseña'), 'mala');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('link', { name: 'Pedir otro enlace' })).not.toBeInTheDocument();
   });
 });
 

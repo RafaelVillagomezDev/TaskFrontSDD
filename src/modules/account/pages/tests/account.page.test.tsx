@@ -44,4 +44,23 @@ describe('AccountPage', () => {
     });
     expect(screen.getAllByText('Ana').length).toBeGreaterThan(0);
   });
+
+  it('RF-20 (006): cambiar la contraseña lleva al inicio de sesión con el aviso, también desde la ruta protegida', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'PATCH /me/password': () => apiOk(null) });
+    const store = freshStore();
+    store.dispatch(sessionStarted({ user: USER, csrfToken: 'sesion-1' }));
+    const router = routerAt(APP_ROUTES, '/account');
+    render(<AppUnderTest store={store} router={router} />);
+
+    const section = screen.getByRole('region', { name: 'Cambiar contraseña' });
+    await user.type(within(section).getByLabelText('Contraseña actual'), 'correct horse battery');
+    await user.type(within(section).getByLabelText('Contraseña nueva'), 'otra frase bastante larga');
+    await user.click(within(section).getByRole('button', { name: 'Cambiar contraseña' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Contraseña cambiada. Inicia sesión con la nueva.');
+    expect(router.state.location.pathname).toBe('/login');
+    expect(store.getState().auth.status).toBe('anonymous');
+  });
 });

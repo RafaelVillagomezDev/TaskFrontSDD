@@ -9,7 +9,7 @@ import { ROUTES } from '@shared/router/routes.constants';
 import { useSingleSubmit } from '@shared/ui/use-single-submit.hook';
 import { useRegisterMutation } from '../api/auth.api';
 import { registerSchema, type RegisterValues } from '../schemas/register.schema';
-import type { RegisteredState } from './login-notice.util';
+import type { LoginState } from './login-notice.util';
 import { submitWithTurnstile, turnstileFieldError } from './submit-with-turnstile.util';
 import { useTurnstile, type TurnstileWidget } from './use-turnstile.hook';
 
@@ -43,7 +43,7 @@ export function useRegisterForm(): RegisterForm {
     );
     if (result === undefined) return;
     if (result.error === undefined) {
-      const state: RegisteredState = { registered: true, email: result.data.email };
+      const state: LoginState = { notice: 'registered', email: result.data.email };
       await navigate(ROUTES.login, { state });
       return;
     }

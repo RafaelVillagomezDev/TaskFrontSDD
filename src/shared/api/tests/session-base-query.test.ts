@@ -207,3 +207,41 @@ describe('spec 004 RF-05: aviso a las demás pestañas', () => {
     expect(FakeBroadcastChannel.posted).toEqual([]);
   });
 });
+
+describe('Retry-After (spec 006)', () => {
+  interface LockedError {
+    status: number;
+    data: { retryAfter?: string; error: { code: string } };
+  }
+  const locked = (headers: Record<string, string>) =>
+    new Response(JSON.stringify({ success: false, status: 429, error: { code: 'TOO_MANY_ATTEMPTS', message: 'x' } }), {
+      status: 429,
+      headers: { 'content-type': 'application/json', ...headers },
+    });
+  const loginError = async (response: Response) => {
+    const { baseQuery, api } = setup(authenticated, () => response);
+    const result = await baseQuery({ url: '/auth/login', method: 'POST' }, api, {});
+    return result.error as LockedError;
+  };
+
+  it('RF-18: en un 429 copia la cabecera Retry-After a los datos del error', async () => {
+    const error = await loginError(locked({ 'Retry-After': '702' }));
+    expect(error.status).toBe(429);
+    expect(error.data.retryAfter).toBe('702');
+    expect(error.data.error.code).toBe('TOO_MANY_ATTEMPTS');
+  });
+
+  it('RF-19: sin la cabecera, el error queda como llega', async () => {
+    const error = await loginError(locked({}));
+    expect(error.status).toBe(429);
+    expect(error.data).not.toHaveProperty('retryAfter');
+  });
+
+  it('RF-18: en otros estados no toca el error aunque traiga Retry-After', async () => {
+    const response = apiError(503, 'TURNSTILE_UNAVAILABLE');
+    response.headers.set('Retry-After', '30');
+    const error = await loginError(response);
+    expect(error.status).toBe(503);
+    expect(error.data).not.toHaveProperty('retryAfter');
+  });
+});

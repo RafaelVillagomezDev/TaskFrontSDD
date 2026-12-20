@@ -1,8 +1,8 @@
 // Parte de la API de Cloudflare Turnstile (window.turnstile) que usa la aplicación, con render explícito
 // (spec 005 RF-01, RF-02; plan D-2, D-3). Sin dependencia de tipos: se declara lo que se usa
 
-// Acción fija de cada formulario, que la API compara con la que devuelve Cloudflare (API-005 RF-06)
-export type TurnstileAction = 'login' | 'register';
+// Acción fija de cada formulario, que la API compara con la que devuelve Cloudflare (API-005 RF-06, API-006 RF-10)
+export type TurnstileAction = 'login' | 'register' | 'resend_verification' | 'forgot_password';
 
 export interface TurnstileRenderOptions {
   sitekey: string;

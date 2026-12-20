@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { sessionExpired } from '@shared/api/session.actions';
+import type { LoginStateNotice } from '../hooks/login-notice.util';
 import type { User } from '../schemas/user.schema';
 
 export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';
@@ -15,9 +16,18 @@ export interface AuthState {
   expired: boolean;
   // La sesión la cerró el usuario: la ruta privada lleva a /login sin returnTo (plan §5.1)
   signedOut: boolean;
+  // Aviso con el que la ruta privada lleva a /login al cerrarse la sesión (spec 006 RF-14, RF-20)
+  signedOutNotice: LoginStateNotice | null;
 }
 
-const initialState: AuthState = { status: 'unknown', user: null, csrfToken: null, expired: false, signedOut: false };
+const initialState: AuthState = {
+  status: 'unknown',
+  user: null,
+  csrfToken: null,
+  expired: false,
+  signedOut: false,
+  signedOutNotice: null,
+};
 
 const authSlice = createSlice({
   name: 'auth',
@@ -30,6 +40,7 @@ const authSlice = createSlice({
         csrfToken: action.payload.csrfToken,
         expired: false,
         signedOut: false,
+        signedOutNotice: null,
       };
     },
     csrfTokenSet(state, action: PayloadAction<string>) {
@@ -38,8 +49,15 @@ const authSlice = createSlice({
     userUpdated(state, action: PayloadAction<User>) {
       state.user = action.payload;
     },
-    sessionEnded(): AuthState {
-      return { status: 'anonymous', user: null, csrfToken: null, expired: false, signedOut: true };
+    sessionEnded(_state, action: PayloadAction<LoginStateNotice | undefined>): AuthState {
+      return {
+        status: 'anonymous',
+        user: null,
+        csrfToken: null,
+        expired: false,
+        signedOut: true,
+        signedOutNotice: action.payload ?? null,
+      };
     },
     // La comprobación inicial de GET /me falló: sin sesión, salvo que otra acción ya la haya resuelto
     sessionCheckFailed(state) {
@@ -53,6 +71,7 @@ const authSlice = createSlice({
       csrfToken: null,
       expired: true,
       signedOut: false,
+      signedOutNotice: null,
     }));
   },
 });

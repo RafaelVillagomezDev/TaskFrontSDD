@@ -2,7 +2,14 @@ import { Navigate, type RouteObject } from 'react-router';
 
 import { AccountPage } from '@modules/account';
 import { AlertsPage } from '@modules/alerts';
-import { LoginPage, RegisterPage } from '@modules/auth';
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  RegisterPage,
+  ResendVerificationPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from '@modules/auth';
 import {
   PomodoroAchievementsPage,
   PomodoroHistoryPage,
@@ -22,8 +29,13 @@ export const APP_ROUTES: RouteObject[] = [
     children: [
       { path: ROUTES.login, element: <LoginPage /> },
       { path: ROUTES.register, element: <RegisterPage /> },
+      { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+      { path: ROUTES.resendVerification, element: <ResendVerificationPage /> },
     ],
   },
+  // Enlaces del email: se abren con o sin sesión (spec 006 RF-23; plan 006, D-6)
+  { path: ROUTES.verifyEmail, element: <VerifyEmailPage /> },
+  { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

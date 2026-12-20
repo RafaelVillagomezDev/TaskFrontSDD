@@ -56,7 +56,7 @@ test.describe('HU-10: ver y editar mi perfil', () => {
 
 // Siempre con una cuenta desechable (freshAccount), nunca con el usuario de prueba compartido (tasks.md T105)
 test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
-  test('RF-39: cambiar la contraseña mantiene la sesión, lo confirma y la nueva sirve para entrar', async ({
+  test('RF-20 (006): cambiar la contraseña cierra la sesión, lleva al inicio de sesión con el aviso y la nueva sirve para entrar', async ({
     page,
     board,
     freshAccount,
@@ -64,25 +64,27 @@ test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
     await board.board.waitFor();
     const account = new AccountPage(page);
     await account.goto();
+    await expectResponsive(page, testInfo);
     const newPassword = `nueva-${crypto.randomUUID()}`;
     await account.currentPassword.fill(freshAccount.password);
     await account.newPassword.fill(newPassword);
     await account.changePassword.click();
-    await expect(account.passwordChanged).toBeVisible();
+
+    const login = new LoginPage(page);
+    await expect(login.heading).toBeVisible();
+    await expect(page).toHaveURL('/login');
+    await expect(login.notice).toHaveText('Contraseña cambiada. Inicia sesión con la nueva.');
     // La fixture borra la cuenta al terminar con la contraseña que tenga entonces
     freshAccount.password = newPassword;
-    await expect(account.currentPassword).toHaveValue('');
-    await expectResponsive(page, testInfo);
+    await expectResponsive(page, testInfo, [login.password]);
 
-    // La sesión sigue abierta
-    await page.reload();
-    await expect(account.heading).toBeVisible();
+    // La sesión está cerrada: una pantalla privada lleva al inicio de sesión
+    await page.goto('/account');
+    await expect(login.heading).toBeVisible();
 
-    await new AppShell(page).logout();
-    const login = new LoginPage(page);
-    await login.heading.waitFor();
     await login.login(freshAccount);
-    await expect(board.board).toBeVisible();
+    // Entra con la nueva y vuelve a la pantalla que pidió (returnTo)
+    await expect(account.heading).toBeVisible();
   });
 
   test('RF-48: con la contraseña actual incorrecta lo indica en su campo y no la cambia', async ({ page, board }) => {
@@ -93,7 +95,7 @@ test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
     await account.newPassword.fill(`nueva-${crypto.randomUUID()}`);
     await account.changePassword.click();
     await expect(account.currentPassword).toHaveAccessibleDescription('La contraseña no es correcta.');
-    await expect(account.passwordChanged).toHaveCount(0);
+    await expect(page).toHaveURL('/account');
   });
 
   test('RF-49: borrar la cuenta avisa de lo que se elimina, lleva al inicio de sesión y ya no se puede entrar', async ({

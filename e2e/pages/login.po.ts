@@ -10,6 +10,9 @@ export class LoginPage {
   readonly password: Locator;
   readonly submit: Locator;
   readonly toRegister: Locator;
+  // spec 006 RF-16, RF-17, RF-21
+  readonly forgotPassword: Locator;
+  readonly requestAnother: Locator;
   readonly notice: Locator;
   readonly error: Locator;
   // Estado del widget de Turnstile para lectores de pantalla (spec 005 RNF-01)
@@ -22,6 +25,8 @@ export class LoginPage {
     this.password = page.getByLabel('Contraseña', { exact: true });
     this.submit = page.getByRole('button', { name: 'Entrar' });
     this.toRegister = page.getByRole('link', { name: 'Crear una cuenta' });
+    this.forgotPassword = page.getByRole('link', { name: '¿Olvidaste tu contraseña?' });
+    this.requestAnother = page.getByRole('link', { name: /^(Pedir|Pide) otro enlace$/ });
     this.notice = page.getByRole('status');
     this.error = page.getByRole('alert');
     this.verified = page.getByText('Comprobación completada.');

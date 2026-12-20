@@ -1,7 +1,6 @@
 import { Box } from '@shared/ui/box.component';
 import { Button } from '@shared/ui/button.component';
 import { ErrorMessage } from '@shared/ui/error-message.component';
-import { Notice } from '@shared/ui/notice.component';
 import { PasswordInput } from '@shared/ui/password-input.component';
 import { Text } from '@shared/ui/text.component';
 import type { PasswordForm as PasswordFormModel } from '../hooks/use-password-form.hook';
@@ -37,9 +36,6 @@ export function PasswordForm({ passwordForm }: Readonly<PasswordFormProps>) {
           errorText={errors.newPassword?.message}
         />
         {formError !== undefined && <ErrorMessage message={formError} />}
-        {passwordForm.notice !== undefined && (
-          <Notice onDismiss={passwordForm.dismissNotice}>{passwordForm.notice}</Notice>
-        )}
         <div>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? texts.submitting : texts.submit}

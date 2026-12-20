@@ -115,6 +115,35 @@ describe('RF-07: rutas de invitado (inicio de sesión y registro)', () => {
   });
 });
 
+describe('spec 006: rutas de los enlaces del email', () => {
+  it.each(['/forgot-password', '/resend-verification'])('RF-11: %s es de invitado; con sesión va al tablero', (path) => {
+    renderAt(path, 'anonymous');
+    expect(currentUrl().pathname).toBe(path);
+    renderAt(path, 'authenticated');
+    expect(screen.getAllByTestId('location').at(-1)).toHaveTextContent(/^\/$/);
+  });
+
+  it.each(['/verify-email', '/reset-password'])('RF-23: %s se abre con y sin sesión', (path) => {
+    renderAt(path, 'anonymous');
+    renderAt(path, 'authenticated');
+    for (const location of screen.getAllByTestId('location')) expect(location).toHaveTextContent(path);
+  });
+
+  it('RF-20: tras cerrar la sesión con aviso, la ruta privada lleva a /login con ese aviso', () => {
+    const store = createAppStore();
+    store.dispatch(sessionEnded('passwordChanged'));
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/account']}>
+          <App />
+        </MemoryRouter>
+      </Provider>,
+    );
+    expect(currentUrl().pathname).toBe('/login');
+    expect(screen.getByRole('status')).toHaveTextContent('Contraseña cambiada. Inicia sesión con la nueva.');
+  });
+});
+
 describe('RF-50 y RF-54: shell de las pantallas privadas', () => {
   it('muestra la navegación con la pantalla activa', () => {
     renderAt('/alerts', 'authenticated');

@@ -21,7 +21,6 @@ export const ACCOUNT_TEXTS = {
     submit: 'Cambiar contraseña',
     submitting: 'Cambiando…',
     // RF-39: esta sesión sigue abierta y las demás se han cerrado
-    changed: 'Contraseña cambiada. Has cerrado sesión en tus otros dispositivos; aquí sigues dentro.',
   },
   deleteAccount: {
     title: 'Borrar cuenta',

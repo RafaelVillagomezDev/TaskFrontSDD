@@ -17,6 +17,13 @@ export function apiFail(status: number, code: string, details?: { field: string;
   });
 }
 
+// 429 TOO_MANY_ATTEMPTS, con la cabecera Retry-After si se indica (spec 006 RF-18, RF-19)
+export function apiLocked(retryAfter?: string): Response {
+  const response = apiFail(429, 'TOO_MANY_ATTEMPTS');
+  if (retryAfter !== undefined) response.headers.set('Retry-After', retryAfter);
+  return response;
+}
+
 type Handler = (request: Request) => Response | Promise<Response>;
 
 export interface MockedApi {

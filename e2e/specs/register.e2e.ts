@@ -5,7 +5,7 @@ import { LoginPage } from '../pages/login.po';
 import { RegisterPage } from '../pages/register.po';
 
 test.describe('HU-01: registro', () => {
-  test('RF-01: con un email nuevo lleva al inicio de sesión con el email escrito y el aviso', async ({
+  test('RF-01, RF-21 (006): con un email nuevo lleva al inicio de sesión con el email escrito y el aviso único', async ({
     page,
     accountsToDelete,
   }, testInfo) => {
@@ -24,7 +24,7 @@ test.describe('HU-01: registro', () => {
     await expect(login.heading).toBeVisible();
     await expect(page).toHaveURL('/login');
     await expect(login.email).toHaveValue(account.email);
-    await expect(login.notice).toHaveText('Cuenta creada. Ya puedes iniciar sesión.');
+    await expect(login.notice).toHaveText('Cuenta creada. Revisa tu email y abre el enlace para verificarla. ¿No te llega? Pide otro enlace');
 
     // La cuenta existe: se puede entrar con ella y se llega al tablero
     await login.password.fill(account.password);

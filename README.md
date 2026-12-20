@@ -158,7 +158,7 @@ docker build -f Dockerfile.prod --build-arg VITE_API_URL=https://apikompitu.yand
   3. TaskApiSDD con `TURNSTILE_ENFORCE=true` y `TURNSTILE_ALLOWED_HOSTNAMES=kompitu.yandrydev.cloud`. Hasta este paso no hay protección: basta con no enviar el token.
 
   En local, mientras el front no envíe el token, la API tiene que estar en `TURNSTILE_ENFORCE=false`.
-- **Verificación del email (spec 006):** este frontend necesita TaskApiSDD con su funcionalidad 006. Desplegad antes la API: con el frontend anterior, el registro diría «Ya puedes iniciar sesión» a una cuenta que aún tiene que verificarse. La verificación es obligatoria en producción: la API no arranca con `EMAIL_AUTO_VERIFY=true` (API-006 RF-40), y el frontend no tiene forma de saltársela.
+- **Verificación del email (spec 006):** se despliega **antes** que la API 006 (API-006 S-03). Si la API fuera primero, los emails llevarían enlaces a páginas que el frontend aún no tiene. Mientras falte la API, las cuatro páginas nuevas muestran el error inesperado y el resto funciona como siempre. Después, la API con `RESEND_API_KEY`, `EMAIL_FROM` y `EMAIL_AUTO_VERIFY=false` en Dokploy (guía QS-R de la API). La verificación es obligatoria en producción: la API no arranca con `EMAIL_AUTO_VERIFY=true` (API-006 RF-40), y el frontend no tiene forma de saltársela.
 
 ### SonarQube
 - Corre en su propio compose en **:9001**, para convivir con el de TaskApiSDD (:9000). El scanner es una imagen de Docker, así que nada se añade a `package.json`.

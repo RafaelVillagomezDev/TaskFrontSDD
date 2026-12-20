@@ -59,6 +59,7 @@
 ├── sdd/                       # Spec, plan y tasks de cada funcionalidad
 ├── docs/design/               # Referencias de diseño
 ├── e2e/                       # Pruebas end-to-end con Playwright
+├── public/                    # Ficheros estáticos que Vite copia tal cual: favicon (una K sobre el acento Tide) en SVG e ICO, icono de iOS (180 px) y de Android (192 y 512 px, manifest.json)
 ├── src/
 │   ├── styles/                # Tokens de diseño de Tailwind
 │   ├── shared/                # UI base, layout reutilizable, store, API base, router y utilidades

@@ -11,7 +11,8 @@ import { useDeleteAccount } from '../../hooks/use-delete-account.hook';
 import { DeleteAccountDialog } from '../delete-account-dialog.component';
 
 const USER = { id: 'u1', email: 'ana@example.com', name: null, createdAt: '2026-10-29T10:00:00.000Z' };
-const WARNING = 'Se eliminarán para siempre tu cuenta, todas tus tareas y todos tus avisos. No se puede deshacer.';
+const WARNING =
+  'Se eliminarán para siempre tu cuenta, tus tareas, tus avisos, tus sesiones pomodoro y tus rachas. No se puede deshacer. Te enviaremos un email para confirmar la baja.';
 
 function Harness() {
   return <DeleteAccountDialog deletion={useDeleteAccount()} />;
@@ -40,7 +41,7 @@ afterEach(() => {
 });
 
 describe('DeleteAccountDialog', () => {
-  it('RF-49: avisa de lo que se elimina y pide la contraseña', async () => {
+  it('RF-49, RF-03 (007): avisa de lo que se elimina, del email de baja, y pide la contraseña', async () => {
     const { dialog } = await openDialog();
     expect(dialog).toHaveTextContent(WARNING);
     expect(within(dialog).getByLabelText('Escribe tu contraseña para confirmar')).toHaveAttribute('type', 'password');

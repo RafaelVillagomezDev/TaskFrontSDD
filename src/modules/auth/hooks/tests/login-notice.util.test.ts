@@ -8,6 +8,11 @@ describe('loginEntry', () => {
     },
   );
 
+  it('RF-02 (007): el aviso de cuenta borrada llega solo en el estado de navegación, no en la URL', () => {
+    expect(loginEntry({ notice: 'accountDeleted' }, null)).toEqual({ email: '', notice: 'accountDeleted' });
+    expect(loginEntry(null, 'accountDeleted')).toEqual({ email: '', notice: null });
+  });
+
   it('RF-21 (006): con el email del registro ya escrito', () => {
     expect(loginEntry({ notice: 'registered', email: 'ana@example.com' }, null)).toEqual({
       email: 'ana@example.com',

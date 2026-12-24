@@ -90,6 +90,13 @@ describe('LoginPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent(text);
   });
 
+  it('RF-01 (007): tras borrar la cuenta muestra el aviso de cuenta eliminada', () => {
+    renderLogin({ pathname: '/login', state: { notice: 'accountDeleted' } });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tu cuenta y todos sus datos se han eliminado. Te enviaremos un email para confirmarlo.',
+    );
+  });
+
   it('RF-16 (006): «¿Olvidaste tu contraseña?» lleva a /forgot-password con el email escrito', async () => {
     const user = userEvent.setup();
     const { router } = renderLogin();

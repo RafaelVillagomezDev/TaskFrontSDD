@@ -98,7 +98,7 @@ test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
     await expect(page).toHaveURL('/account');
   });
 
-  test('RF-49: borrar la cuenta avisa de lo que se elimina, lleva al inicio de sesión y ya no se puede entrar', async ({
+  test('RF-49, RF-01 y RF-03 (007): borrar la cuenta avisa de lo que se elimina, lleva al inicio de sesión con el aviso de baja y ya no se puede entrar', async ({
     page,
     board,
     freshAccount,
@@ -107,7 +107,10 @@ test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
     const account = new AccountPage(page);
     await account.goto();
     await account.openDelete.click();
-    await expect(account.deleteDialog).toContainText('Se eliminarán para siempre tu cuenta, todas tus tareas');
+    await expect(account.deleteDialog).toContainText(
+      'Se eliminarán para siempre tu cuenta, tus tareas, tus avisos, tus sesiones pomodoro y tus rachas.',
+    );
+    await expect(account.deleteDialog).toContainText('Te enviaremos un email para confirmar la baja.');
     await expectResponsive(page, testInfo);
     await account.deletePassword.fill(freshAccount.password);
     await account.confirmDelete.click();
@@ -115,6 +118,9 @@ test.describe('HU-11: cambiar mi contraseña y borrar mi cuenta', () => {
     const login = new LoginPage(page);
     await expect(login.heading).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
+    await expect(login.notice).toHaveText(
+      'Tu cuenta y todos sus datos se han eliminado. Te enviaremos un email para confirmarlo.',
+    );
     await login.login(freshAccount);
     await expect(login.error).toContainText('El email o la contraseña no son correctos.');
   });

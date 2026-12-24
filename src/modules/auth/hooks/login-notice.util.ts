@@ -6,8 +6,9 @@ import { REASON_EXPIRED } from '@shared/router/routes.constants';
 // como unknown y se valida (CONSTITUTION IV.2). No viaja en la URL: un enlace compartido no muestra el aviso (plan
 // 006, D-5)
 const loginStateSchema = z.object({
-  // Cuenta creada (spec 006 RF-21), email verificado (RF-04), contraseña restablecida (RF-14) o cambiada (RF-20)
-  notice: z.enum(['registered', 'verified', 'passwordReset', 'passwordChanged']),
+  // Cuenta creada (spec 006 RF-21), email verificado (RF-04), contraseña restablecida (RF-14) o cambiada (RF-20) y
+  // cuenta borrada (spec 007 RF-01)
+  notice: z.enum(['registered', 'verified', 'passwordReset', 'passwordChanged', 'accountDeleted']),
   email: z.string().optional(),
 });
 

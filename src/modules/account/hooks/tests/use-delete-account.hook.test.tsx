@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('useDeleteAccount', () => {
-  it('RF-49: con la contraseña correcta borra la cuenta, vacía sesión y caché y va a /login reemplazando', async () => {
+  it('RF-49, RF-01 (007): con la contraseña correcta borra la cuenta, vacía sesión y caché y va a /login con el aviso', async () => {
     const api = mockApi({
       'DELETE /me': () => apiOk(null),
       'GET /tasks': () => apiOk({ items: [], page: 1, pageSize: 100, totalItems: 0, totalPages: 0 }),
@@ -59,6 +59,8 @@ describe('useDeleteAccount', () => {
       expect(result.current.router.location.pathname).toBe('/login');
     });
     expect(result.current.router.navigationType).toBe('REPLACE');
+    expect(result.current.router.location.state).toEqual({ notice: 'accountDeleted' });
+    expect(store.getState().auth.signedOutNotice).toBe('accountDeleted');
     expect(await api.bodyOf('DELETE /me')).toEqual({ password: 'correct horse battery' });
     expect(store.getState().auth.user).toBeNull();
     expect(store.getState().auth.csrfToken).toBeNull();

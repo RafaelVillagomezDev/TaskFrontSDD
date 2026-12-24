@@ -13,6 +13,8 @@ export const AUTH_TEXTS = {
       verified: { message: 'Email verificado. Ya puedes iniciar sesión.' },
       passwordReset: { message: 'Contraseña restablecida. Inicia sesión con la nueva.' },
       passwordChanged: { message: 'Contraseña cambiada. Inicia sesión con la nueva.' },
+      // spec 007 RF-01: «Te enviaremos» porque el front no sabe si el email ha salido (API-007 RF-03, RF-04)
+      accountDeleted: { message: 'Tu cuenta y todos sus datos se han eliminado. Te enviaremos un email para confirmarlo.' },
       expired: { message: 'Tu sesión ha caducado. Inicia sesión de nuevo.' },
     },
     // spec 006 RF-16

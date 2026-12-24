@@ -24,7 +24,9 @@ export const ACCOUNT_TEXTS = {
   },
   deleteAccount: {
     title: 'Borrar cuenta',
-    warning: 'Se eliminarán para siempre tu cuenta, todas tus tareas y todos tus avisos. No se puede deshacer.',
+    // spec 007 RF-03: lo mismo que enumera el email de baja (API-007 RF-05)
+    warning:
+      'Se eliminarán para siempre tu cuenta, tus tareas, tus avisos, tus sesiones pomodoro y tus rachas. No se puede deshacer. Te enviaremos un email para confirmar la baja.',
     open: 'Borrar mi cuenta',
     dialogTitle: '¿Borrar tu cuenta?',
     confirmPassword: { label: 'Escribe tu contraseña para confirmar' },

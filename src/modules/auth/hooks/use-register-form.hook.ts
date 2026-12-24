@@ -1,7 +1,7 @@
-import type { BaseSyntheticEvent } from 'react';
+import type { BaseSyntheticEvent, MouseEventHandler } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type UseFormReturn } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { errorMessage, toApiError } from '@shared/api/api-error.util';
 import { showApiError } from '@shared/api/api-form-error.util';
@@ -10,6 +10,7 @@ import { useSingleSubmit } from '@shared/ui/use-single-submit.hook';
 import { useRegisterMutation } from '../api/auth.api';
 import { registerSchema, type RegisterValues } from '../schemas/register.schema';
 import type { LoginState } from './login-notice.util';
+import { opensInSameTab, registerDraft, type RegisterDraft } from './register-draft.util';
 import { submitWithTurnstile, turnstileFieldError } from './submit-with-turnstile.util';
 import { useTurnstile, type TurnstileWidget } from './use-turnstile.hook';
 
@@ -23,6 +24,8 @@ export interface RegisterForm {
   // Widget de Turnstile y su mensaje (spec 005)
   turnstile: TurnstileWidget;
   turnstileError: string | undefined;
+  // Enlaces legales: guardan el email y el nombre antes de salir (spec 008 RF-02)
+  onLegalLinkClick: MouseEventHandler<HTMLAnchorElement>;
 }
 
 // Formulario de registro (RF-01 a RF-03): al crear la cuenta lleva al inicio de sesión con el email ya escrito
@@ -30,9 +33,10 @@ export interface RegisterForm {
 // token de Turnstile, que se renueva tras cada intento (spec 005 RF-03, RF-05, RF-07)
 export function useRegisterForm(): RegisterForm {
   const navigate = useNavigate();
+  const location = useLocation();
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { email: '', password: '', name: '' },
+    defaultValues: { ...registerDraft(location.state), password: '' },
   });
   const [register, { isLoading }] = useRegisterMutation();
   const turnstile = useTurnstile('register');
@@ -58,6 +62,22 @@ export function useRegisterForm(): RegisterForm {
   // Un solo envío a la vez: un doble clic no repite la petición (RF-19)
   const onSubmit = useSingleSubmit(submit);
 
+  // Antes de abrir una página legal, la entrada actual del historial guarda lo escrito, así al volver atrás el
+  // formulario lo recupera (spec 008 RF-02; plan D-5). Las dos navegaciones van en orden para que la segunda no
+  // interrumpa a la primera
+  const onLegalLinkClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    if (!opensInSameTab(event)) return;
+    event.preventDefault();
+    const { email, name } = form.getValues();
+    const draft: RegisterDraft = { email, name: name ?? '' };
+    const to = event.currentTarget.pathname;
+    const leave = async () => {
+      await navigate(location.pathname, { replace: true, state: draft });
+      await navigate(to);
+    };
+    void leave();
+  };
+
   return {
     form,
     onSubmit,
@@ -65,5 +85,6 @@ export function useRegisterForm(): RegisterForm {
     formError: form.formState.errors.root?.server?.message,
     turnstile,
     turnstileError: turnstileFieldError(turnstile, form.formState.errors.root?.turnstile),
+    onLegalLinkClick,
   };
 }

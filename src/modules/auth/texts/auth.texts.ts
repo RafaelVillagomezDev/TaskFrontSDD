@@ -26,6 +26,9 @@ export const AUTH_TEXTS = {
     submitting: 'Creando cuenta…',
     hasAccount: '¿Ya tienes cuenta?',
     toLogin: 'Iniciar sesión',
+    // spec 008 RF-01: los enlaces van debajo, fuera de la frase
+    legal:
+      'Al pulsar «Crear cuenta», aceptas las Condiciones de uso de Kompitu y confirmas que has leído cómo tratamos tus datos.',
   },
   // Enlaces del email (spec 006)
   links: {

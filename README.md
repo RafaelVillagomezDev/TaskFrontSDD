@@ -20,6 +20,7 @@
 | Quinta funcionalidad (`sdd/005-turnstile-bot-protection/`): protección frente a bots con Cloudflare Turnstile en el inicio de sesión y el registro | Spec *Implementada*: 15 de 15 tareas, cada RF con su test. Widget *managed* con render explícito y sin dependencias nuevas, `turnstileToken` en el cuerpo (API-005), CSP ampliada a `challenges.cloudflare.com` (004 RF-12). Jest (1134 tests, 99,4 % de líneas), E2E en los 6 proyectos, `test:security` y quality gate en verde |
 | Sexta funcionalidad (`sdd/006-email-verification-password-reset/`): verificación del email y recuperación de la contraseña (API-006) | Spec *Implementada*: 15 de 15 tareas, cada RF con su test. Páginas `/verify-email`, `/reset-password`, `/forgot-password` y `/resend-verification`, `EMAIL_NOT_VERIFIED` con enlace de reenvío, minutos de bloqueo con `Retry-After` y cierre de sesión tras cambiar la contraseña, sin dependencias nuevas. Jest (1258 tests, 97,7 % de cobertura), E2E en los 6 proyectos (1350) y quality gate en verde. Guía manual de los enlaces válidos ([`quickstart.md`](sdd/006-email-verification-password-reset/quickstart.md)) ejecutada con emails reales: QS-F01 a QS-F05 correctas. |
 | Séptima funcionalidad (`sdd/007-account-deletion-notice/`): aviso de baja de la cuenta (API-007) | Spec *Implementada*: 5 de 5 tareas, cada RF con su test. Aviso «cuenta eliminada» en el inicio de sesión con `useEndLocalSession('accountDeleted')` y advertencia del diálogo ampliada (sesiones pomodoro, rachas y email de baja), sin dependencias nuevas. Jest (1260 tests), E2E en los 6 proyectos (1350) y quality gate en verde |
+| Octava funcionalidad (`sdd/008-legal-pages/`): texto legal en el registro y páginas de condiciones, privacidad y «Sobre Kompitu y cookies» (versión portfolio) | Spec *Implementada*: 6 de 6 tareas, cada RF con su test. Texto bajo «Crear cuenta» con `LegalLinks` (44 px en móvil) y borrador del registro al volver atrás; módulo `legal` con `/terms`, `/privacy` y `/about`, públicas; `TextLink` pasa a `src/shared/ui/`. Datos del responsable y del alojamiento (Francia, UE) en `legal.constants.ts`, sin marcadores. Jest (1280 tests), E2E en los 6 proyectos (1385) y quality gate en verde |
 
 ## Funcionalidades
 
@@ -64,7 +65,7 @@
 ├── src/
 │   ├── styles/                # Tokens de diseño de Tailwind
 │   ├── shared/                # UI base, layout reutilizable, store, API base, router y utilidades
-│   └── modules/               # auth, tasks, streaks, alerts, account, pomodoro (un módulo vertical por funcionalidad)
+│   └── modules/               # auth, tasks, streaks, alerts, account, pomodoro, legal (un módulo vertical por funcionalidad)
 ├── Dockerfile.dev             # Vite dev server en :5173 con hot reload
 ├── Dockerfile.prod            # Multi-stage: build con Vite → Nginx sin root con fallback SPA
 ├── nginx/                     # Plantilla de Nginx (fallback SPA, caché) y cabeceras de seguridad (CSP)

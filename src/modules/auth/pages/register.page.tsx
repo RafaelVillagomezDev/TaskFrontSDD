@@ -5,14 +5,16 @@ import { ErrorMessage } from '@shared/ui/error-message.component';
 import { Input } from '@shared/ui/input.component';
 import { PasswordInput } from '@shared/ui/password-input.component';
 import { Text } from '@shared/ui/text.component';
+import { LegalLinks } from '@modules/legal';
 import { AuthSwitch } from '../components/auth-switch.component';
 import { TurnstileField } from '../components/turnstile-field.component';
 import { useRegisterForm } from '../hooks/use-register-form.hook';
 import { AUTH_TEXTS } from '../texts/auth.texts';
 
-// Registro (RF-01 a RF-03, S-11): un único campo de contraseña con la opción de mostrarla
+// Registro (RF-01 a RF-03, S-11): un único campo de contraseña con la opción de mostrarla y, bajo el botón, el texto
+// legal con sus enlaces (spec 008 RF-01)
 export function RegisterPage() {
-  const { form, onSubmit, isSubmitting, formError, turnstile, turnstileError } = useRegisterForm();
+  const { form, onSubmit, isSubmitting, formError, turnstile, turnstileError, onLegalLinkClick } = useRegisterForm();
   const { errors } = form.formState;
   return (
     <AuthLayout>
@@ -48,6 +50,13 @@ export function RegisterPage() {
           {isSubmitting ? AUTH_TEXTS.register.submitting : AUTH_TEXTS.register.submit}
         </Button>
       </form>
+      {/* spec 008 RF-01: qué se acepta al crear la cuenta, con una nota que no compite con el botón (RNF-03) */}
+      <div className="flex flex-col gap-2">
+        <Text variant="body-sm" tone="muted">
+          {AUTH_TEXTS.register.legal}
+        </Text>
+        <LegalLinks onClick={onLegalLinkClick} />
+      </div>
       <AuthSwitch>
         {AUTH_TEXTS.register.hasAccount}
         <AuthSwitch.Link to={ROUTES.login}>{AUTH_TEXTS.register.toLogin}</AuthSwitch.Link>

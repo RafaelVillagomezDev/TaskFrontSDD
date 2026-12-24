@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text } from '@shared/ui/text.component';
-import { TextLink } from './text-link.component';
+import { TextLink } from '@shared/ui/text-link.component';
 
 interface AuthSwitchProps {
   to: string;

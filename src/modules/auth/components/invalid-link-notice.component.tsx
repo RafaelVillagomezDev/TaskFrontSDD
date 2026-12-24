@@ -1,7 +1,7 @@
 import { errorMessage } from '@shared/api/api-error.util';
 import { Notice } from '@shared/ui/notice.component';
+import { TextLink } from '@shared/ui/text-link.component';
 import { AUTH_TEXTS } from '../texts/auth.texts';
-import { TextLink } from './text-link.component';
 
 interface InvalidLinkNoticeProps {
   // Página en la que se pide otro enlace: reenviar la verificación o recuperar la contraseña

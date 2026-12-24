@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { apiFail, apiOk, mockApi } from '@test-utils/mock-api';
@@ -32,6 +32,35 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toBeInTheDocument();
     expect(screen.getByLabelText('Nombre (opcional)')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
+  });
+
+  it('RF-01 (008): bajo el botón, qué se acepta y los enlaces a las tres páginas legales', () => {
+    renderRegister();
+    expect(
+      screen.getByText(
+        'Al pulsar «Crear cuenta», aceptas las Condiciones de uso de Kompitu y confirmas que has leído cómo tratamos tus datos.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Condiciones de uso' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: 'Sobre Kompitu y cookies' })).toHaveAttribute('href', '/about');
+  });
+
+  it('RF-02 (008): al volver de una página legal recupera el email y el nombre, pero no la contraseña', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRegister();
+    await user.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Contraseña'), 'correct horse battery');
+    await user.type(screen.getByLabelText('Nombre (opcional)'), 'Ana');
+    await user.click(screen.getByRole('link', { name: 'Política de privacidad' }));
+    await screen.findByRole('heading', { level: 1, name: 'Política de privacidad' });
+    await act(async () => {
+      await router.navigate(-1);
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Crear cuenta' });
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
+    expect(screen.getByLabelText('Nombre (opcional)')).toHaveValue('Ana');
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('');
   });
 
   it('RF-21 (006): crea la cuenta y lleva al inicio de sesión con el email escrito y el aviso único', async () => {

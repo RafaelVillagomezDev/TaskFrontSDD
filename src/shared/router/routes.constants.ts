@@ -16,6 +16,10 @@ export const ROUTES = {
   resetPassword: '/reset-password',
   forgotPassword: '/forgot-password',
   resendVerification: '/resend-verification',
+  // Páginas legales: se abren con o sin sesión (spec 008 RF-03)
+  terms: '/terms',
+  privacy: '/privacy',
+  about: '/about',
 };
 
 // Detalle de una sesión del historial (003 RF-54)

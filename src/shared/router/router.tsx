@@ -10,6 +10,7 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from '@modules/auth';
+import { AboutPage, PrivacyPage, TermsPage } from '@modules/legal';
 import {
   PomodoroAchievementsPage,
   PomodoroHistoryPage,
@@ -36,6 +37,10 @@ export const APP_ROUTES: RouteObject[] = [
   // Enlaces del email: se abren con o sin sesión (spec 006 RF-23; plan 006, D-6)
   { path: ROUTES.verifyEmail, element: <VerifyEmailPage /> },
   { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+  // Páginas legales: públicas, con o sin sesión (spec 008 RF-03)
+  { path: ROUTES.terms, element: <TermsPage /> },
+  { path: ROUTES.privacy, element: <PrivacyPage /> },
+  { path: ROUTES.about, element: <AboutPage /> },
   {
     element: <ProtectedRoute />,
     children: [
